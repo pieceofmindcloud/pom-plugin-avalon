@@ -145,6 +145,18 @@ impl Plugin {
                 }
                 Ok(status)
             }
+            // The engine's own output for the POM's Logs screen (`rpc.logs`,
+            // `{service, lines}` -> `{lines}`): an admin or the machine's worker.
+            "rpc.logs" => {
+                if request["profile"] != "admin" && request["profile"] != "worker" {
+                    return Ok(json!({"error": "only an admin or this machine's worker reads the engine log"}));
+                }
+                let lines = request["params"]["lines"].as_u64().unwrap_or(300).clamp(1, 2000) as usize;
+                match &self.engine {
+                    Ok(engine) => Ok(json!({"lines": engine.log_tail(lines)})),
+                    Err(error) => Ok(json!({"lines": [format!("engine unavailable: {error}")]})),
+                }
+            }
             "rpc.events.clear" => {
                 if let Err(refusal) = require_admin(request) {
                     return Ok(refusal);
@@ -288,6 +300,21 @@ mod tests {
             // node must not list the plugin's screens.
             assert!(ui_manifest().is_err());
         }
+    }
+
+    #[test]
+    fn the_engine_log_is_read_by_an_admin_or_the_worker_only() {
+        let plugin = plugin();
+        for profile in ["admin", "worker"] {
+            let reply = plugin
+                .query(&json!({"operation": "rpc.logs", "profile": profile, "params": {"lines": 10}}))
+                .unwrap();
+            assert!(reply["lines"].is_array(), "{profile}: {reply}");
+        }
+        let refused = plugin
+            .query(&json!({"operation": "rpc.logs", "profile": "visitor", "params": {}}))
+            .unwrap();
+        assert!(refused["error"].is_string());
     }
 
     #[test]
