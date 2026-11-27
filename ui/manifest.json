@@ -1,7 +1,7 @@
 {
   "schema": "pom-plugin-ui/v1",
   "plugin_code": "avalon",
-  "lifecycle": "resident",
+  "lifecycle": "on_demand",
   "icon_image": "ui/icon.png",
   "description": {
     "en": "Avalon for Qwen3.8-Flash-Next only: a fast llama.cpp fork that runs this one model (experts in RAM, a GPU expert cache, MTP) on NVIDIA and AMD cards. It runs no other model: download Qwen3.8-Flash-Next-Avalon-GGUF from Hugging Face (freriadoc) first.",
@@ -23,17 +23,7 @@
     ],
     "reference": []
   },
-  "menu": [
-    {
-      "id": "avalon",
-      "label": {
-        "en": "Avalon · Qwen3.8-Flash-Next",
-        "pt-BR": "Avalon · Qwen3.8-Flash-Next"
-      },
-      "icon": "cpu",
-      "to": "/main"
-    }
-  ],
+  "menu": [],
   "routes": [
     {
       "path": "/main",

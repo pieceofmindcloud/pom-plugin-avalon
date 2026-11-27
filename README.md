@@ -5,7 +5,7 @@ Download the model first: [freriadoc/Qwen3.8-Flash-Next-Avalon-GGUF](https://hug
 Releases (`.github/workflows/release.yml`) carry the NVIDIA (CUDA) and AMD (ROCm) runtimes.
 
 A POM plugin (`plugin_code: avalon`): a native `cdylib` loaded by
-`pom-plugin-host`, with its own menu, screens and i18n embedded in the binary.
+`pom-plugin-host`, with its screens and i18n embedded in the binary. It is on demand and has no menu entry: the POM's Settings > Background services starts and stops it (a deployment starts it by itself), and its log and facts are a tab of the POM's Logs screen.
 
 ## Layout
 
