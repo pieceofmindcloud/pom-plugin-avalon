@@ -459,7 +459,9 @@ impl Group {
             .current_dir(run)
             .env_clear()
             .envs(
-                ["PATH", "HOME"]
+                // TMPDIR too: under the POM sandbox `/tmp` is out of reach and
+                // the host points TMPDIR at the plugin's own folder.
+                ["PATH", "HOME", "TMPDIR"]
                     .iter()
                     .filter_map(|key| std::env::var(key).ok().map(|value| (*key, value))),
             )
