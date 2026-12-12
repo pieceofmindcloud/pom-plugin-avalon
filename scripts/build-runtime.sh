@@ -68,8 +68,12 @@ out="$root/build/runtime"
 staging="$out.new"
 rm -rf "$staging"
 mkdir -p "$staging/bin" "$staging/lib"
+# No embedded web UI: the plugin starts the server with --no-webui, and the
+# prebuilt UI llama.cpp downloads from Hugging Face ("latest" when the pinned
+# version is missing) may not match the asset layout this engine commit checks.
 cmake_args=(-DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF
-  -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF)
+  -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF
+  -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF)
 case "$backend" in
   hip)
     cmake_args+=(-DGGML_HIP=ON "-DAMDGPU_TARGETS=${AMDGPU_TARGETS:-gfx1100;gfx1101;gfx1102;gfx1201}"
@@ -85,6 +89,8 @@ esac
 # A release runs on CPUs other than the builder's: AVALON_PORTABLE=1 drops -march=native.
 [[ "${AVALON_PORTABLE:-0}" == 1 ]] && cmake_args+=(-DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON)
 build_dir="$root/build/engine-$backend"
+# A UI an earlier build downloaded would still be embedded and checked.
+rm -rf "$build_dir/tools/ui/dist"
 cmake -S "$source_dir" -B "$build_dir" "${cmake_args[@]}"
 cmake --build "$build_dir" -j"${BUILD_JOBS:-$(nproc)}" --target llama-server llama-stage-server
 cp "$build_dir/bin/llama-server" "$staging/bin/server"
